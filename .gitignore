@@ -1,0 +1,25 @@
+# Only deliberately selected personal skills belong in this repository.
+/*
+!/.gitignore
+!/README.md
+!/paper-distill/
+!/paper-map/
+
+# Keep local downloads, exports, caches and credentials out of commits.
+.DS_Store
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+*.pem
+*.key
+*.pdf
+*.zip
+*.mp4
+*.wav
+*.aiff
+*.srt
+speech-cache/
+preview/
+export/

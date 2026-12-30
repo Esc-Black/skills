@@ -1,0 +1,4 @@
+interface:
+  display_name: "领域论文检索"
+  short_description: "找出一个方向里值得读的论文，讲清方法差异，推荐阅读顺序"
+  default_prompt: "用 $paper-map 帮我找这个方向值得读的论文。几种做法各有什么取舍？我先读哪篇？"
