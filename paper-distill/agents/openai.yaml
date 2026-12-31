@@ -1,4 +1,4 @@
 interface:
   display_name: "论文精读"
-  short_description: "用例子和原文图表讲清论文的方法、实验和前作，也可以做成视频"
-  default_prompt: "用 $paper-distill 帮我读这篇论文。和之前的做法相比，作者改了什么？实验能说明什么？"
+  short_description: "先用两三句话讲清论文贡献和证据，再结合前作和图表展开精读"
+  default_prompt: "用 $paper-distill 帮我精读这篇论文。开头先讲清它比前作多做了什么，哪条证据最有说服力，再展开讲解。"
