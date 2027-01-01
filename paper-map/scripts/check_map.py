@@ -45,6 +45,36 @@ def clean_url(url):
     return host + path + ("?" + parsed.query if parsed.query else "")
 
 
+def paper_keys(item):
+    title = unicodedata.normalize("NFKC", string(item, "title")).casefold()
+    require(any(c.isalnum() for c in title), "missing paper title")
+    title = "".join(c for c in title if c.isalnum() or c in "+#")
+    return "title:" + title, clean_url(string(item, "url"))
+
+
+def compare(papers, other):
+    """Report rows to investigate. Differences alone never prove an omission."""
+    candidates = other["papers"] if isinstance(other, dict) else other
+    require(isinstance(candidates, list) and candidates, "empty or invalid comparison list")
+    # The main index has already passed duplicate checks.
+    current = {key: p["id"] for p in papers for key in paper_keys(p)}
+    reported = set()
+    for row in candidates:
+        keys = paper_keys(row)
+        if keys in reported:
+            continue
+        reported.add(keys)
+        by_title, by_url = (current.get(key) for key in keys)
+        if by_title and by_title == by_url:
+            continue
+        if not by_title and not by_url:
+            label = "UNMATCHED"
+        else:
+            label = f"VERIFY (title: {by_title or '-'}, URL: {by_url or '-'})"
+        print(f"{label} {row['title']} | {row['url']}")
+    print("Only the supplied lists were compared. Verify identities and scope against sources.")
+
+
 def check(data):
     string(data, "scope")
     queries, papers, links, path = [data[k] for k in ("queries","papers","links","path")]
@@ -60,10 +90,7 @@ def check(data):
         year = item["year"]
         require(type(year) is int and 1000 <= year <= date.today().year, f"invalid year {key}")
         years[key] = year
-        title = unicodedata.normalize("NFKC", string(item,"title")).casefold()
-        require(any(c.isalnum() for c in title), f"missing paper title {key}")
-        title = "".join(c for c in title if c.isalnum() or c in "+#")
-        for uid in ("title:"+title,clean_url(string(item,"url"))):
+        for uid in paper_keys(item):
             require(uid not in seen, f"check possible duplicate: {key} and {seen.get(uid)}")
             seen[uid] = key
     for link in links:
@@ -84,8 +111,13 @@ def check(data):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("index",type=Path)
+    parser.add_argument("--compare", type=Path, metavar="CANDIDATES.json",
+                        help="flag candidate papers missing from the index or matching on one field only")
     args = parser.parse_args()
     try:
-        check(json.loads(args.index.read_text(encoding="utf-8")))
+        data = json.loads(args.index.read_text(encoding="utf-8"))
+        check(data)
+        if args.compare:
+            compare(data["papers"], json.loads(args.compare.read_text(encoding="utf-8")))
     except (OSError,ValueError,KeyError,TypeError,CycleError) as problem:
         parser.error(str(problem))
